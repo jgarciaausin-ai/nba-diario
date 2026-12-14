@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NBA Diario · Resultados, Horarios España, Calendario y Shorts</title>
+  <meta name="description" content="Resumen diario de la NBA autoactualizable con la API oficial de ESPN: marcadores en directo, horarios en hora de España (Europe/Madrid), calendario interactivo, Shorts de YouTube por partido y acceso directo a DAZN España." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://jgarciaausin-ai.github.io/nba-diario/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="NBA Diario · Resultados, Calendario y Shorts" />
+  <meta property="og:description" content="Sigue toda la jornada NBA en directo con horarios en Europe/Madrid, calendario lateral, Shorts de YouTube por partido y enlace directo a DAZN España." />
+  <meta property="og:url" content="https://jgarciaausin-ai.github.io/nba-diario/" />
+  <meta name="theme-color" content="#090d16" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f97316' stroke='%23090d16' stroke-width='4'/%3E%3Cpath d='M4 32h56M32 4v56M13 13c11 10 11 28 0 38M51 13c-11 10-11 28 0 38' fill='none' stroke='%23090d16' stroke-width='3.5'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #080c15;
+      --bg-elevated: #0f1626;
+      --bg-card: #131c30;
+      --bg-card-hover: #18243d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.16);
+      --live: #ef4444;
+      --live-soft: rgba(239, 68, 68, 0.16);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --dazn: #f8ff13;
+      --dazn-text: #090d16;
+      --yt: #ff0033;
+      --yt-soft: rgba(255, 0, 51, 0.14);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      --sidebar-w: 320px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(29, 78, 216, 0.18), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(249, 115, 22, 0.14), transparent 34%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 12, 21, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .sidebar-toggle:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1d4ed8, #ef4444 55%, #f97316);
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      box-shadow: 0 6px 18px rgba(249, 115, 22, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .madrid-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .refresh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .refresh-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .refresh-btn.spinning svg {
+      animation: spin 0.9s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .btn-dazn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--dazn);
+      color: var(--dazn-text);
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.01em;
+      box-shadow: 0 6px 20px rgba(248, 255, 19, 0.2);
+      transition: transform 0.15s, filter 0.15s;
+    }
+
+    .btn-dazn:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.95);
+    }
+
+    /* Layout Shell */
+    .shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      gap: 22px;
+      padding: 20px;
+      align-items: start;
+    }
+
+    .shell.sidebar-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shell.sidebar-collapsed .calendar-sidebar {
+      display: none;
+    }
+
+    /* Sidebar Calendar Panel */
+    .calendar-sidebar {
+      position: sticky;
+      top: 78px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sidebar-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .close-sidebar-mobile {
+      display: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      place-items: center;
+      color: var(--text-muted);
+    }
+
+    .quick-dates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .quick-date-btn {
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      text-align: center;
+      transition: all 0.15s;
+    }
+
+    .quick-date-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .quick-date-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-month-label {
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      transition: background 0.15s;
+    }
+
+    .cal-nav-btn:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      position: relative;
+      height: 36px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-soft);
+      border: 1px solid transparent;
+      transition: all 0.14s;
+    }
+
+    .cal-day:hover:not(.empty) {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .cal-day.empty {
+      pointer-events: none;
+    }
+
+    .cal-day.today {
+      border-color: rgba(59, 130, 246, 0.65);
+      color: #93c5fd;
+    }
+
+    .cal-day.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
+    }
+
+    .cal-day .game-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      position: absolute;
+      bottom: 4px;
+    }
+
+    .cal-day.selected .game-dot {
+      background: #fff;
+    }
+
+    .cal-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cal-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-sample {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .sidebar-dazn-card {
+      background: linear-gradient(135deg, rgba(248, 255, 19, 0.12), rgba(15, 22, 38, 0.95));
+      border: 1px solid rgba(248, 255, 19, 0.28);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-dazn-card h3 {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--dazn);
+    }
+
+    .sidebar-dazn-card p {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+
+    .sidebar-dazn-card .btn-dazn {
+      justify-content: center;
+      width: 100%;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      z-index: 49;
+    }
+
+    /* Main Content */
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Hero / Date Summary Bar */
+    .date-banner {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .date-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .day-step-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .selected-date-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-transform: capitalize;
+      letter-spacing: -0.02em;
+    }
+
+    .selected-date-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    .live-dot.red {
+      background: var(--live);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+
+    .stats-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill strong {
+      color: var(--text);
+    }
+
+    /* Primary Tabs (Scoreboard vs YouTube Shorts) */
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .main-tabs {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .main-tab {
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s;
+    }
+
+    .main-tab:hover {
+      color: var(--text);
+    }
+
+    .main-tab.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.3);
+    }
+
+    .main-tab.shorts-tab.active {
+      background: var(--yt);
+      box-shadow: 0 4px 14px rgba(255, 0, 51, 0.32);
+    }
+
+    .filters-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.14s;
+    }
+
+    .filter-chip:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .filter-chip.active {
+      background: var(--blue-soft);
+      border-color: rgba(59, 130, 246, 0.55);
+      color: #93c5fd;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-size: 0.84rem;
+      width: 190px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s, border-color 0.16s, background 0.16s;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .game-card.is-live {
+      border-color: rgba(239, 68, 68, 0.5);
+      box-shadow: 0 8px 26px rgba(239, 68, 68, 0.14);
+    }
+
+    .game-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .status-live {
+      background: var(--live-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .status-final {
+      background: var(--green-soft);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-pre {
+      background: var(--blue-soft);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+
+    .game-time-madrid {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Teams Rows */
+    .teams-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .team-row {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(8, 12, 21, 0.42);
+      border: 1px solid transparent;
+    }
+
+    .team-row.winner {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: rgba(34, 197, 94, 0.25);
+    }
+
+    .team-logo {
+      width: 36px;
+      height: 36px;
+      object-fit: contain;
+    }
+
+    .team-info {
+      min-width: 0;
+    }
+
+    .team-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .team-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(148, 163, 184, 0.14);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .team-record {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .team-score {
+      font-size: 1.55rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--text-soft);
+    }
+
+    .team-row.winner .team-score {
+      color: #fff;
+    }
+
+    /* Quarter Linescores */
+    .linescores {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      background: rgba(8, 12, 21, 0.35);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .linescores th,
+    .linescores td {
+      padding: 5px 6px;
+      text-align: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .linescores th {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .linescores td:first-child,
+    .linescores th:first-child {
+      text-align: left;
+      padding-left: 10px;
+      font-weight: 700;
+    }
+
+    .linescores tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Leaders */
+    .leaders-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .leader-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(8, 12, 21, 0.45);
+      border: 1px solid rgba(148, 163, 184, 0.1);
+      min-width: 0;
+    }
+
+    .leader-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+
+    .leader-text {
+      min-width: 0;
+      font-size: 0.74rem;
+    }
+
+    .leader-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .leader-stat {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Card Footer Actions */
+    .game-meta-line {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .card-btn {
+      flex: 1;
+      min-width: 120px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      transition: all 0.15s;
+    }
+
+    .card-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .card-btn-yt {
+      background: var(--yt-soft);
+      border-color: rgba(255, 0, 51, 0.35);
+      color: #ff8099;
+    }
+
+    .card-btn-yt:hover {
+      background: var(--yt);
+      border-color: var(--yt);
+      color: #fff;
+    }
+
+    .card-btn-dazn {
+      background: rgba(248, 255, 19, 0.12);
+      border-color: rgba(248, 255, 19, 0.35);
+      color: var(--dazn);
+    }
+
+    .card-btn-dazn:hover {
+      background: var(--dazn);
+      color: var(--dazn-text);
+    }
+
+    /* Shorts View */
+    .shorts-intro {
+      background: linear-gradient(135deg, rgba(255, 0, 51, 0.14), rgba(15, 22, 38, 0.96));
+      border: 1px solid rgba(255, 0, 51, 0.32);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .shorts-intro h2 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shorts-intro p {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+
+    .shorts-quick-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .yt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--yt);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: filter 0.15s;
+    }
+
+    .yt-pill:hover {
+      filter: brightness(1.1);
+    }
+
+    .yt-pill.secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .shorts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .short-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+
+    .short-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 0, 51, 0.45);
+    }
+
+    .short-matchup {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .short-logos {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .short-logos img {
+      width: 34px;
+      height: 34px;
+      object-fit: contain;
+    }
+
+    .short-vs {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .short-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .short-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .short-links-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .short-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(8, 12, 21, 0.46);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .short-link-item:hover {
+      border-color: var(--yt);
+      background: var(--yt-soft);
+      color: #fff;
+    }
+
+    .short-link-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .short-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--yt);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Empty / Loading / Error States */
+    .state-box {
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 42px 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .state-box h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .state-box p {
+      max-width: 460px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .primary-cta {
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .skeleton-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 16px;
+    }
+
+    .skeleton-card {
+      height: 240px;
+      border-radius: var(--radius);
+      background: linear-gradient(90deg, var(--bg-elevated) 25%, var(--bg-card-hover) 50%, var(--bg-elevated) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s infinite;
+      border: 1px solid var(--border);
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    footer {
+      max-width: 1440px;
+      margin: 8px auto 28px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive Mobile Drawer */
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+      }
+
+      .calendar-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(330px, 88vw);
+        border-radius: 0 var(--radius) var(--radius) 0;
+        z-index: 50;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform 0.22s ease;
+        display: flex !important;
+      }
+
+      .calendar-sidebar.mobile-open {
+        transform: translateX(0);
+      }
+
+      .sidebar-backdrop.mobile-open {
+        display: block;
+      }
+
+      .close-sidebar-mobile {
+        display: grid;
+      }
+
+      .games-grid,
+      .shorts-grid,
+      .skeleton-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <button id="toggleSidebarBtn" class="sidebar-toggle" type="button" aria-label="Mostrar u ocultar calendario lateral">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Calendario</span>
+        </button>
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">🏀</div>
+          <div>
+            <h1>NBA Diario</h1>
+            <div class="brand-sub">ESPN API en tiempo real · Hora de España (Europe/Madrid)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="madrid-clock" title="Hora actual en España (Europe/Madrid)">
+          <span>🇪🇸</span>
+          <span id="madridClock">--:--:--</span>
+        </div>
+        <button id="refreshBtn" class="refresh-btn" type="button" title="Actualizar marcadores ahora">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          <span>Actualizar</span>
+        </button>
+        <a class="btn-dazn" href="https://www.dazn.com/es-ES/home/baloncesto" target="_blank" rel="noopener noreferrer">
+          <span>▶ Ver en DAZN España</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <div id="appShell" class="shell">
+    <!-- Pestaña lateral de calendario -->
+    <aside id="calendarSidebar" class="calendar-sidebar" aria-label="Calendario NBA">
+      <div class="sidebar-header">
+        <div class="sidebar-title">
+          <span>📅</span>
+          <span>Calendario NBA</span>
+        </div>
+        <button id="closeSidebarMobile" class="close-sidebar-mobile" type="button" aria-label="Cerrar calendario">✕</button>
+      </div>
+
+      <div class="quick-dates">
+        <button class="quick-date-btn" data-offset="-1" type="button">Ayer</button>
+        <button class="quick-date-btn" data-offset="0" type="button">Hoy</button>
+        <button class="quick-date-btn" data-offset="1" type="button">Mañana</button>
+      </div>
+
+      <div class="cal-nav">
+        <button id="prevMonthBtn" class="cal-nav-btn" type="button" aria-label="Mes anterior">‹</button>
+        <div id="calMonthLabel" class="cal-month-label">Mes Año</div>
+        <button id="nextMonthBtn" class="cal-nav-btn" type="button" aria-label="Mes siguiente">›</button>
+      </div>
+
+      <div class="cal-weekdays">
+        <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+
+      <div id="calGrid" class="cal-grid"></div>
+
+      <div class="cal-legend">
+        <span class="cal-legend-item"><span class="dot-sample"></span> Día con partidos NBA</span>
+        <span id="calSeasonCount">-- fechas</span>
+      </div>
+
+      <div class="sidebar-dazn-card">
+        <h3>NBA en directo en España</h3>
+        <p>Accede directamente a los partidos en vivo, resúmenes y contenido de baloncesto en DAZN España.</p>
+        <a class="btn-dazn" href="https://www.dazn.com/es-ES/home/baloncesto" target="_blank" rel="noopener noreferrer">
+          Abrir DAZN España ↗
+        </a>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <main class="main">
+      <section class="date-banner">
+        <div class="date-banner-left">
+          <button id="prevDayBtn" class="day-step-btn" type="button" aria-label="Día anterior">‹</button>
+          <div>
+            <h2 id="selectedDateTitle" class="selected-date-title">Cargando jornada...</h2>
+            <div class="selected-date-meta">
+              <span><span id="autoRefreshDot" class="live-dot"></span> Autoactualización cada 60 s</span>
+              <span id="lastUpdatedLabel">Actualizado: --:--</span>
+            </div>
+          </div>
+          <button id="nextDayBtn" class="day-step-btn" type="button" aria-label="Día siguiente">›</button>
+        </div>
+
+        <div class="stats-pills">
+          <div class="stat-pill">Partidos: <strong id="statTotal">0</strong></div>
+          <div class="stat-pill">En directo: <strong id="statLive">0</strong></div>
+          <div class="stat-pill">Finalizados: <strong id="statFinal">0</strong></div>
+          <div class="stat-pill">Próximos: <strong id="statPre">0</strong></div>
+        </div>
+      </section>
+
+      <section class="tabs-row">
+        <div class="main-tabs" role="tablist" aria-label="Vistas principales">
+          <button id="tabGames" class="main-tab active" role="tab" aria-selected="true" type="button">
+            <span>🏀</span>
+            <span>Partidos y Resultados</span>
+          </button>
+          <button id="tabShorts" class="main-tab shorts-tab" role="tab" aria-selected="false" type="button">
+            <span>▶</span>
+            <span>Shorts de YouTube</span>
+          </button>
+        </div>
+
+        <div class="filters-bar">
+          <button class="filter-chip active" data-filter="all" type="button">Todos</button>
+          <button class="filter-chip" data-filter="in" type="button">En directo</button>
+          <button class="filter-chip" data-filter="post" type="button">Finalizados</button>
+          <button class="filter-chip" data-filter="pre" type="button">Próximos</button>
+          <input id="teamSearch" class="search-input" type="search" placeholder="Filtrar equipo (Lakers, BOS...)" aria-label="Filtrar por equipo" />
+        </div>
+      </section>
+
+      <!-- Vista de Partidos -->
+      <section id="gamesView" aria-live="polite"></section>
+
+      <!-- Vista de Shorts de YouTube por partido -->
+      <section id="shortsView" class="hidden" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <footer>
+    <span>Datos deportivos en vivo servidos desde la API pública de ESPN NBA · Horarios convertidos automáticamente a Europe/Madrid.</span>
+    <span><a href="https://www.dazn.com/es-ES/home/baloncesto" target="_blank" rel="noopener noreferrer" style="color: var(--dazn); font-weight: 700;">DAZN España ↗</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const TIMEZONE = 'Europe/Madrid';
+      const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+      const DAZN_URL = 'https://www.dazn.com/es-ES/home/baloncesto';
+      const REFRESH_INTERVAL_MS = 60000;
+
+      // Helpers for Europe/Madrid dates (YYYY-MM-DD)
+      function getMadridParts(date = new Date()) {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+          timeZone: TIMEZONE,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).formatToParts(date);
+        const map = {};
+        parts.forEach(p => { map[p.type] = p.value; });
+        return {
+          year: Number(map.year),
+          month: Number(map.month),
+          day: Number(map.day),
+          iso: `${map.year}-${map.month}-${map.day}`
+        };
+      }
+
+      function addDaysToIso(iso, delta) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d + delta));
+        const yy = dt.getUTCFullYear();
+        const mm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getUTCDate()).padStart(2, '0');
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function isoToEspnParam(iso) {
+        return iso.replace(/-/g, '');
+      }
+
+      function formatIsoLongEs(iso) {
+        const [y, m, d] = iso.split('-').map(Number);
+        const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+        return new Intl.DateTimeFormat('es-ES', {
+          timeZone: 'UTC',
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }).format(dt);
+      }
+
+      function formatTimeMadrid(isoTimestamp) {
+        if (!isoTimestamp) return '--:--';
+        const d = new Date(isoTimestamp);
+        if (isNaN(d.getTime())) return '--:--';
+        return new Intl.DateTimeFormat('es-ES', {
+          timeZone: TIMEZONE,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(d);
+      }
+
+      function formatDateTimeMadrid(isoTimestamp) {
+        if (!isoTimestamp) return '';
+        const d = new Date(isoTimestamp);
+        if (isNaN(d.getTime())) return '';
+        return new Intl.DateTimeFormat('es-ES', {
+          timeZone: TIMEZONE,
+          day: '2-digit',
+          month: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).format(d);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Application State
+      const todayMadrid = getMadridParts().iso;
+      const state = {
+        selectedIso: todayMadrid,
+        calYear: Number(todayMadrid.split('-')[0]),
+        calMonth: Number(todayMadrid.split('-')[1]) - 1, // 0-indexed
+        activeTab: 'games', // 'games' | 'shorts'
+        statusFilter: 'all', // 'all' | 'in' | 'post' | 'pre'
+        searchQuery: '',
+        events: [],
+        availableDates: new Set(),
+        loading: true,
+        error: null,
+        selectedShortGameId: null
+      };
+
+      // DOM References
+      const els = {
+        appShell: document.getElementById('appShell'),
+        calendarSidebar: document.getElementById('calendarSidebar'),
+        sidebarBackdrop: document.getElementById('sidebarBackdrop'),
+        toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+        closeSidebarMobile: document.getElementById('closeSidebarMobile'),
+        madridClock: document.getElementById('madridClock'),
+        refreshBtn: document.getElementById('refreshBtn'),
+        calMonthLabel: document.getElementById('calMonthLabel'),
+        calGrid: document.getElementById('calGrid'),
+        calSeasonCount: document.getElementById('calSeasonCount'),
+        prevMonthBtn: document.getElementById('prevMonthBtn'),
+        nextMonthBtn: document.getElementById('nextMonthBtn'),
+        prevDayBtn: document.getElementById('prevDayBtn'),
+        nextDayBtn: document.getElementById('nextDayBtn'),
+        selectedDateTitle: document.getElementById('selectedDateTitle'),
+        lastUpdatedLabel: document.getElementById('lastUpdatedLabel'),
+        autoRefreshDot: document.getElementById('autoRefreshDot'),
+        statTotal: document.getElementById('statTotal'),
+        statLive: document.getElementById('statLive'),
+        statFinal: document.getElementById('statFinal'),
+        statPre: document.getElementById('statPre'),
+        tabGames: document.getElementById('tabGames'),
+        tabShorts: document.getElementById('tabShorts'),
+        gamesView: document.getElementById('gamesView'),
+        shortsView: document.getElementById('shortsView'),
+        teamSearch: document.getElementById('teamSearch'),
+        quickDateBtns: document.querySelectorAll('.quick-date-btn'),
+        filterChips: document.querySelectorAll('.filter-chip')
+      };
+
+      // Live Spain Clock
+      function updateMadridClock() {
+        const now = new Date();
+        els.madridClock.textContent = new Intl.DateTimeFormat('es-ES', {
+          timeZone: TIMEZONE,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        }).format(now) + ' CET/CEST';
+      }
+      updateMadridClock();
+      setInterval(updateMadridClock, 1000);
+
+      // Sidebar toggle (Desktop collapse / Mobile drawer)
+      function toggleSidebar() {
+        if (window.innerWidth <= 980) {
+          const isOpen = els.calendarSidebar.classList.toggle('mobile-open');
+          els.sidebarBackdrop.classList.toggle('mobile-open', isOpen);
+        } else {
+          els.appShell.classList.toggle('sidebar-collapsed');
+        }
+      }
+
+      function closeMobileSidebar() {
+        els.calendarSidebar.classList.remove('mobile-open');
+        els.sidebarBackdrop.classList.remove('mobile-open');
+      }
+
+      els.toggleSidebarBtn.addEventListener('click', toggleSidebar);
+      els.closeSidebarMobile.addEventListener('click', closeMobileSidebar);
+      els.sidebarBackdrop.addEventListener('click', closeMobileSidebar);
+
+      // Calendar Rendering
+      function renderCalendar() {
+        const monthDate = new Date(Date.UTC(state.calYear, state.calMonth, 1, 12));
+        els.calMonthLabel.textContent = new Intl.DateTimeFormat('es-ES', {
+          timeZone: 'UTC',
+          month: 'long',
+          year: 'numeric'
+        }).format(monthDate);
+
+        // Monday = 0 ... Sunday = 6
+        const firstDayJs = new Date(Date.UTC(state.calYear, state.calMonth, 1)).getUTCDay();
+        const startOffset = (firstDayJs + 6) % 7;
+        const daysInMonth = new Date(Date.UTC(state.calYear, state.calMonth + 1, 0)).getUTCDate();
+
+        const cells = [];
+        for (let i = 0; i < startOffset; i++) {
+          cells.push('<div class="cal-day empty"></div>');
+        }
+
+        const todayIsoNow = getMadridParts().iso;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const mm = String(state.calMonth + 1).padStart(2, '0');
+          const dd = String(day).padStart(2, '0');
+          const iso = `${state.calYear}-${mm}-${dd}`;
+          const isToday = iso === todayIsoNow;
+          const isSelected = iso === state.selectedIso;
+          const hasGames = state.availableDates.has(iso);
+          const classes = ['cal-day'];
+          if (isToday) classes.push('today');
+          if (isSelected) classes.push('selected');
+
+          cells.push(`
+            <button type="button" class="${classes.join(' ')}" data-iso="${iso}" aria-label="${iso}">
+              <span>${day}</span>
+              ${hasGames ? '<span class="game-dot"></span>' : ''}
+            </button>
+          `);
+        }
+
+        els.calGrid.innerHTML = cells.join('');
+
+        // Highlight quick date buttons
+        els.quickDateBtns.forEach(btn => {
+          const offset = Number(btn.dataset.offset);
+          const targetIso = addDaysToIso(todayIsoNow, offset);
+          btn.classList.toggle('active', targetIso === state.selectedIso);
+        });
+
+        if (state.availableDates.size > 0) {
+          els.calSeasonCount.textContent = `${state.availableDates.size} días con NBA`;
+        }
+      }
+
+      els.calGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.cal-day[data-iso]');
+        if (!btn) return;
+        selectDate(btn.dataset.iso);
+        closeMobileSidebar();
+      });
+
+      els.prevMonthBtn.addEventListener('click', () => {
+        state.calMonth -= 1;
+        if (state.calMonth < 0) {
+          state.calMonth = 11;
+          state.calYear -= 1;
+        }
+        renderCalendar();
+      });
+
+      els.nextMonthBtn.addEventListener('click', () => {
+        state.calMonth += 1;
+        if (state.calMonth > 11) {
+          state.calMonth = 0;
+          state.calYear += 1;
+        }
+        renderCalendar();
+      });
+
+      els.quickDateBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const offset = Number(btn.dataset.offset);
+          selectDate(addDaysToIso(getMadridParts().iso, offset));
+          closeMobileSidebar();
+        });
+      });
+
+      els.prevDayBtn.addEventListener('click', () => selectDate(addDaysToIso(state.selectedIso, -1)));
+      els.nextDayBtn.addEventListener('click', () => selectDate(addDaysToIso(state.selectedIso, 1)));
+
+      function selectDate(iso) {
+        state.selectedIso = iso;
+        const [y, m] = iso.split('-').map(Number);
+        state.calYear = y;
+        state.calMonth = m - 1;
+        state.selectedShortGameId = null;
+        renderCalendar();
+        fetchGames(true);
+      }
+
+      // Tabs & Filters
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        const isGames = tab === 'games';
+        els.tabGames.classList.toggle('active', isGames);
+        els.tabGames.setAttribute('aria-selected', String(isGames));
+        els.tabShorts.classList.toggle('active', !isGames);
+        els.tabShorts.setAttribute('aria-selected', String(!isGames));
+        els.gamesView.classList.toggle('hidden', !isGames);
+        els.shortsView.classList.toggle('hidden', isGames);
+        renderContent();
+      }
+
+      els.tabGames.addEventListener('click', () => setActiveTab('games'));
+      els.tabShorts.addEventListener('click', () => setActiveTab('shorts'));
+
+      els.filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.statusFilter = chip.dataset.filter;
+          els.filterChips.forEach(c => c.classList.toggle('active', c === chip));
+          renderContent();
+        });
+      });
+
+      els.teamSearch.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value.trim().toLowerCase();
+        renderContent();
+      });
+
+      els.refreshBtn.addEventListener('click', () => fetchGames(false));
+
+      // Data Parsing Helpers
+      function parseEvent(ev) {
+        const comp = (ev.competitions && ev.competitions[0]) || {};
+        const competitors = comp.competitors || [];
+        const home = competitors.find(c => c.homeAway === 'home') || competitors[0] || {};
+        const away = competitors.find(c => c.homeAway === 'away') || competitors[1] || {};
+        const statusObj = comp.status || ev.status || {};
+        const statusType = statusObj.type || {};
+        const stateCode = statusType.state || 'pre'; // 'pre' | 'in' | 'post'
+
+        let statusText = 'Programado';
+        if (stateCode === 'in') {
+          statusText = statusType.shortDetail || `Q${statusObj.period || 1} · ${statusObj.displayClock || ''}`;
+        } else if (stateCode === 'post') {
+          statusText = statusType.shortDetail || 'Final';
+          statusText = statusText.replace(/^Final/i, 'Final');
+        } else {
+          statusText = `${formatTimeMadrid(ev.date)} (España)`;
+        }
+
+        const venue = comp.venue
+          ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(' · ')
+          : '';
+
+        const broadcasts = (comp.broadcasts || [])
+          .flatMap(b => b.names || [])
+          .slice(0, 3)
+          .join(', ');
+
+        function getTopLeader(competitor) {
+          const leaders = competitor.leaders || [];
+          const ptsCat = leaders.find(l => l.name === 'points') || leaders[0];
+          const top = ptsCat && ptsCat.leaders && ptsCat.leaders[0];
+          if (!top || !top.athlete) return null;
+          return {
+            name: top.athlete.shortName || top.athlete.displayName,
+            fullName: top.athlete.fullName || top.athlete.displayName,
+            headshot: top.athlete.headshot || '',
+            stat: `${top.displayValue} ${ptsCat.shortDisplayName || 'PTS'}`,
+            teamAbbr: competitor.team ? competitor.team.abbreviation : ''
+          };
+        }
+
+        return {
+          id: ev.id,
+          name: ev.name || `${away.team?.displayName || 'Visitante'} @ ${home.team?.displayName || 'Local'}`,
+          shortName: ev.shortName || '',
+          date: ev.date,
+          stateCode,
+          statusText,
+          home,
+          away,
+          venue,
+          broadcasts,
+          awayLeader: getTopLeader(away),
+          homeLeader: getTopLeader(home),
+          espnUrl: (ev.links && ev.links[0] && ev.links[0].href) || `https://www.espn.com/nba/game/_/gameId/${ev.id}`
+        };
+      }
+
+      function getFilteredGames() {
+        return state.events
+          .map(parseEvent)
+          .filter(g => {
+            if (state.statusFilter !== 'all' && g.stateCode !== state.statusFilter) return false;
+            if (state.searchQuery) {
+              const haystack = [
+                g.away.team?.displayName,
+                g.away.team?.shortDisplayName,
+                g.away.team?.abbreviation,
+                g.home.team?.displayName,
+                g.home.team?.shortDisplayName,
+                g.home.team?.abbreviation
+              ].join(' ').toLowerCase();
+              if (!haystack.includes(state.searchQuery)) return false;
+            }
+            return true;
+          });
+      }
+
+      function buildYouTubeShortsUrl(query) {
+        // sp=EgIYAQ%3D%3D filters YouTube search results to short videos (< 4 min)
+        return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}&sp=EgIYAQ%253D%253D`;
+      }
+
+      function buildYouTubeHighlightsUrl(query) {
+        return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+      }
+
+      function renderLinescores(game) {
+        const awayLs = game.away.linescores || [];
+        const homeLs = game.home.linescores || [];
+        const count = Math.max(awayLs.length, homeLs.length);
+        if (count === 0) return '';
+
+        const headers = [];
+        for (let i = 0; i < count; i++) {
+          headers.push(i < 4 ? `Q${i + 1}` : `OT${i - 3}`);
+        }
+
+        const awayCells = headers.map((_, i) => `<td>${awayLs[i]?.value ?? '-'}</td>`).join('');
+        const homeCells = headers.map((_, i) => `<td>${homeLs[i]?.value ?? '-'}</td>`).join('');
+
+        return `
+          <table class="linescores" aria-label="Parciales por cuarto">
+            <thead>
+              <tr>
+                <th>Equipo</th>
+                ${headers.map(h => `<th>${h}</th>`).join('')}
+                <th>T</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>${escapeHtml(game.away.team?.abbreviation || 'VIS')}</td>
+                ${awayCells}
+                <td><strong>${escapeHtml(game.away.score ?? '-')}</strong></td>
+              </tr>
+              <tr>
+                <td>${escapeHtml(game.home.team?.abbreviation || 'LOC')}</td>
+                ${homeCells}
+                <td><strong>${escapeHtml(game.home.score ?? '-')}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        `;
+      }
+
+      function renderTeamRow(competitor, label, showScore) {
+        const team = competitor.team || {};
+        const record = (competitor.records && competitor.records[0] && competitor.records[0].summary) || '';
+        const isWinner = Boolean(competitor.winner);
+        return `
+          <div class="team-row ${isWinner ? 'winner' : ''}">
+            <img class="team-logo" src="${escapeHtml(team.logo || '')}" alt="${escapeHtml(team.displayName || 'Equipo')}" loading="lazy" />
+            <div class="team-info">
+              <div class="team-name">
+                <span>${escapeHtml(team.displayName || 'Por confirmar')}</span>
+                <span class="team-tag">${label}</span>
+              </div>
+              <div class="team-record">${record ? `Balance: ${escapeHtml(record)}` : escapeHtml(team.abbreviation || '')}</div>
+            </div>
+            <div class="team-score">${showScore ? escapeHtml(competitor.score ?? '0') : '—'}</div>
+          </div>
+        `;
+      }
+
+      function renderLeaders(game) {
+        const leaders = [game.awayLeader, game.homeLeader].filter(Boolean);
+        if (leaders.length === 0) return '';
+        return `
+          <div class="leaders-strip">
+            ${leaders.map(l => `
+              <div class="leader-chip">
+                ${l.headshot ? `<img class="leader-avatar" src="${escapeHtml(l.headshot)}" alt="${escapeHtml(l.name)}" loading="lazy" />` : ''}
+                <div class="leader-text">
+                  <div class="leader-name">${escapeHtml(l.name)} <span style="color:var(--text-muted)">(${escapeHtml(l.teamAbbr)})</span></div>
+                  <div class="leader-stat">${escapeHtml(l.stat)}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderGamesView(games) {
+        if (state.loading) {
+          els.gamesView.innerHTML = `
+            <div class="skeleton-grid">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          `;
+          return;
+        }
+
+        if (state.error) {
+          els.gamesView.innerHTML = `
+            <div class="state-box">
+              <h3>No se pudo conectar con la API de ESPN</h3>
+              <p>${escapeHtml(state.error)}</p>
+              <button class="primary-cta" type="button" onclick="window.__retryNbaFetch()">Reintentar ahora</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (games.length === 0) {
+          const hasAnyToday = state.events.length > 0;
+          const nearestDate = findNearestGameDate(state.selectedIso);
+          els.gamesView.innerHTML = `
+            <div class="state-box">
+              <h3>${hasAnyToday ? 'Ningún partido coincide con tu filtro' : 'No hay partidos de la NBA en esta fecha'}</h3>
+              <p>${hasAnyToday
+                ? 'Prueba cambiando el filtro de estado o borrando el buscador de equipos.'
+                : 'Selecciona otra fecha en el calendario lateral o salta directamente a la jornada más cercana con partidos.'}</p>
+              ${!hasAnyToday && nearestDate
+                ? `<button class="primary-cta" type="button" data-jump-iso="${nearestDate}">Ir al ${escapeHtml(formatIsoLongEs(nearestDate))}</button>`
+                : ''}
+            </div>
+          `;
+          return;
+        }
+
+        els.gamesView.innerHTML = `
+          <div class="games-grid">
+            ${games.map(g => {
+              const statusClass = g.stateCode === 'in' ? 'status-live' : g.stateCode === 'post' ? 'status-final' : 'status-pre';
+              const showScore = g.stateCode !== 'pre';
+              return `
+                <article class="game-card ${g.stateCode === 'in' ? 'is-live' : ''}">
+                  <div class="game-card-header">
+                    <span class="status-badge ${statusClass}">
+                      ${g.stateCode === 'in' ? '<span class="live-dot red"></span>' : ''}
+                      ${escapeHtml(g.statusText)}
+                    </span>
+                    <span class="game-time-madrid">🇪🇸 ${escapeHtml(formatDateTimeMadrid(g.date))}</span>
+                  </div>
+
+                  <div class="teams-box">
+                    ${renderTeamRow(g.away, 'VIS', showScore)}
+                    ${renderTeamRow(g.home, 'LOC', showScore)}
+                  </div>
+
+                  ${showScore ? renderLinescores(g) : ''}
+                  ${renderLeaders(g)}
+
+                  <div class="game-meta-line">
+                    <span>${g.venue ? `🏟️ ${escapeHtml(g.venue)}` : 'NBA Regular / Playoffs'}</span>
+                    ${g.broadcasts ? `<span>📺 ${escapeHtml(g.broadcasts)}</span>` : ''}
+                  </div>
+
+                  <div class="card-actions">
+                    <button class="card-btn card-btn-yt" type="button" data-open-shorts="${escapeHtml(g.id)}">
+                      <span>▶ Shorts del partido</span>
+                    </button>
+                    <a class="card-btn card-btn-dazn" href="${DAZN_URL}" target="_blank" rel="noopener noreferrer">
+                      <span>DAZN España ↗</span>
+                    </a>
+                    <a class="card-btn" href="${escapeHtml(g.espnUrl)}" target="_blank" rel="noopener noreferrer">
+                      <span>Box Score ESPN ↗</span>
+                    </a>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function renderShortsView(games) {
+        const introHtml = `
+          <div class="shorts-intro">
+            <div>
+              <h2><span>▶</span> Shorts de YouTube por partido</h2>
+              <p>Acceso directo a los mejores clips verticales (#shorts), jugadas destacadas y actuaciones individuales de cada partido de la jornada.</p>
+            </div>
+            <div class="shorts-quick-links">
+              <a class="yt-pill" href="https://www.youtube.com/@NBA/shorts" target="_blank" rel="noopener noreferrer">▶ Canal oficial @NBA Shorts ↗</a>
+              <a class="yt-pill secondary" href="${buildYouTubeShortsUrl('NBA highlights #shorts ' + state.selectedIso)}" target="_blank" rel="noopener noreferrer">🔥 Top Shorts de hoy ↗</a>
+            </div>
+          </div>
+        `;
+
+        if (state.loading) {
+          els.shortsView.innerHTML = introHtml + `
+            <div class="skeleton-grid" style="margin-top:16px">
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          `;
+          return;
+        }
+
+        if (games.length === 0) {
+          els.shortsView.innerHTML = introHtml + `
+            <div class="state-box" style="margin-top:16px">
+              <h3>No hay partidos cargados para mostrar Shorts</h3>
+              <p>Elige una jornada con partidos NBA en el calendario lateral o explora los Shorts oficiales del canal @NBA.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const ordered = [...games];
+        if (state.selectedShortGameId) {
+          ordered.sort((a, b) => (a.id === state.selectedShortGameId ? -1 : b.id === state.selectedShortGameId ? 1 : 0));
+        }
+
+        els.shortsView.innerHTML = introHtml + `
+          <div class="shorts-grid" style="margin-top:16px">
+            ${ordered.map(g => {
+              const awayName = g.away.team?.shortDisplayName || g.away.team?.displayName || 'Visitante';
+              const homeName = g.home.team?.shortDisplayName || g.home.team?.displayName || 'Local';
+              const matchup = `${awayName} vs ${homeName}`;
+              const dateTag = state.selectedIso;
+              const isHighlighted = g.id === state.selectedShortGameId;
+              const topPlayer = g.homeLeader || g.awayLeader;
+
+              const qShorts = `NBA ${awayName} vs ${homeName} #shorts ${dateTag}`;
+              const qClutch = `NBA ${awayName} ${homeName} best plays highlights #shorts`;
+              const qFull = `NBA ${awayName} vs ${homeName} Full Game Highlights ${dateTag}`;
+              const qPlayer = topPlayer ? `NBA ${topPlayer.fullName} highlights #shorts` : null;
+
+              const scoreLabel = g.stateCode === 'pre'
+                ? `🇪🇸 ${formatTimeMadrid(g.date)} · Próximo`
+                : `${g.away.team?.abbreviation} ${g.away.score} - ${g.home.score} ${g.home.team?.abbreviation} · ${g.statusText}`;
+
+              return `
+                <article class="short-card" style="${isHighlighted ? 'border-color: var(--yt); box-shadow: 0 0 0 2px rgba(255,0,51,0.22);' : ''}">
+                  <div class="short-matchup">
+                    <div class="short-logos">
+                      <img src="${escapeHtml(g.away.team?.logo || '')}" alt="${escapeHtml(awayName)}" loading="lazy" />
+                      <span class="short-vs">VS</span>
+                      <img src="${escapeHtml(g.home.team?.logo || '')}" alt="${escapeHtml(homeName)}" loading="lazy" />
+                    </div>
+                    <a class="card-btn card-btn-dazn" style="flex:0 0 auto; min-width:auto; padding:6px 10px;" href="${DAZN_URL}" target="_blank" rel="noopener noreferrer">DAZN ↗</a>
+                  </div>
+
+                  <div>
+                    <div class="short-title">${escapeHtml(matchup)}</div>
+                    <div class="short-sub">${escapeHtml(scoreLabel)}</div>
+                  </div>
+
+                  <div class="short-links-list">
+                    <a class="short-link-item" href="${buildYouTubeShortsUrl(qShorts)}" target="_blank" rel="noopener noreferrer">
+                      <span class="short-link-left"><span class="short-badge">SHORTS</span><span>Clips del partido (${escapeHtml(dateTag)})</span></span>
+                      <span>↗</span>
+                    </a>
+                    <a class="short-link-item" href="${buildYouTubeShortsUrl(qClutch)}" target="_blank" rel="noopener noreferrer">
+                      <span class="short-link-left"><span class="short-badge">TOP</span><span>Mejores jugadas y mates</span></span>
+                      <span>↗</span>
+                    </a>
+                    ${qPlayer ? `
+                      <a class="short-link-item" href="${buildYouTubeShortsUrl(qPlayer)}" target="_blank" rel="noopener noreferrer">
+                        <span class="short-link-left"><span class="short-badge">MVP</span><span>${escapeHtml(topPlayer.name)} (${escapeHtml(topPlayer.stat)})</span></span>
+                        <span>↗</span>
+                      </a>
+                    ` : ''}
+                    <a class="short-link-item" href="${buildYouTubeHighlightsUrl(qFull)}" target="_blank" rel="noopener noreferrer">
+                      <span class="short-link-left"><span class="short-badge" style="background:var(--blue)">RESUMEN</span><span>Resumen completo del partido</span></span>
+                      <span>↗</span>
+                    </a>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      function findNearestGameDate(targetIso) {
+        if (state.availableDates.size === 0) return null;
+        const sorted = Array.from(state.availableDates).sort();
+        let best = sorted[0];
+        let bestDiff = Infinity;
+        const targetMs = Date.parse(targetIso);
+        for (const d of sorted) {
+          const diff = Math.abs(Date.parse(d) - targetMs);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            best = d;
+          }
+        }
+        return best;
+      }
+
+      function updateStats() {
+        const parsed = state.events.map(parseEvent);
+        const liveCount = parsed.filter(g => g.stateCode === 'in').length;
+        const finalCount = parsed.filter(g => g.stateCode === 'post').length;
+        const preCount = parsed.filter(g => g.stateCode === 'pre').length;
+
+        els.statTotal.textContent = parsed.length;
+        els.statLive.textContent = liveCount;
+        els.statFinal.textContent = finalCount;
+        els.statPre.textContent = preCount;
+        els.autoRefreshDot.classList.toggle('red', liveCount > 0);
+      }
+
+      function renderContent() {
+        els.selectedDateTitle.textContent = formatIsoLongEs(state.selectedIso);
+        updateStats();
+        const filtered = getFilteredGames();
+        if (state.activeTab === 'games') {
+          renderGamesView(filtered);
+        } else {
+          renderShortsView(filtered);
+        }
+      }
+
+      // Click delegation for dynamic buttons inside gamesView
+      els.gamesView.addEventListener('click', (e) => {
+        const shortsBtn = e.target.closest('[data-open-shorts]');
+        if (shortsBtn) {
+          state.selectedShortGameId = shortsBtn.dataset.openShorts;
+          setActiveTab('shorts');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const jumpBtn = e.target.closest('[data-jump-iso]');
+        if (jumpBtn) {
+          selectDate(jumpBtn.dataset.jumpIso);
+        }
+      });
+
+      // Fetch ESPN API
+      async function fetchGames(showSkeleton = false) {
+        if (showSkeleton) {
+          state.loading = true;
+          state.error = null;
+          renderContent();
+        }
+        els.refreshBtn.classList.add('spinning');
+
+        try {
+          const param = isoToEspnParam(state.selectedIso);
+          const url = `${ESPN_BASE}?dates=${param}`;
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) throw new Error(`Respuesta HTTP ${res.status} de ESPN.`);
+          const data = await res.json();
+
+          state.events = Array.isArray(data.events) ? data.events : [];
+          state.error = null;
+
+          // Populate active NBA dates from ESPN league calendar
+          const leagueCal = data.leagues && data.leagues[0] && data.leagues[0].calendar;
+          if (Array.isArray(leagueCal) && leagueCal.length > 0) {
+            leagueCal.forEach(entry => {
+              if (typeof entry === 'string' && entry.length >= 10) {
+                state.availableDates.add(entry.slice(0, 10));
+              }
+            });
+          }
+          if (state.events.length > 0) {
+            state.availableDates.add(state.selectedIso);
+          }
+
+          els.lastUpdatedLabel.textContent = 'Actualizado: ' + new Intl.DateTimeFormat('es-ES', {
+            timeZone: TIMEZONE,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false
+          }).format(new Date());
+        } catch (err) {
+          state.error = err.message || 'Error al cargar los datos de la NBA.';
+        } finally {
+          state.loading = false;
+          els.refreshBtn.classList.remove('spinning');
+          renderCalendar();
+          renderContent();
+        }
+      }
+
+      window.__retryNbaFetch = () => fetchGames(true);
+
+      // Initial render & auto-refresh loop
+      renderCalendar();
+      fetchGames(true);
+      setInterval(() => {
+        if (!document.hidden) fetchGames(false);
+      }, REFRESH_INTERVAL_MS);
+    })();
+  </script>
+</body>
+</html>

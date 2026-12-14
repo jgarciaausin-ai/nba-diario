@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jgarciaausin-ai.github.io/nba-diario/sitemap.xml
